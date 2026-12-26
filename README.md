@@ -2,6 +2,13 @@
 
 这是一个 LSPosed 测试模块，最低 Android 12。它在系统框架中读取 Android 音频策略的输出设备。当通话和媒体策略都指向同一副蓝牙耳机时，它跳过该媒体用途的通话静音，也会跳过由语音通话触发、针对媒体或游戏音频焦点的系统自动压低音量。
 
+## 真机测试结果
+
+| 安卓设备与耳机的 LE Audio 支持情况 | 通话期间的实测结果 |
+| --- | --- |
+| 双方都支持并使用 LE Audio | 音乐保持立体声，通话音频正常。 |
+| 任意一端不支持 LE Audio，或两端均不支持 | 音量同步正常，立体声不生效。 |
+
 ## 安装与验证
 
 1. 从 [GitHub Releases](https://github.com/LiYH2008/BluetoothCallMedia/releases) 下载并安装 `BluetoothCallMedia-0.1.0.apk`。本地构建的 APK 位于 `dist/`。
@@ -9,8 +16,6 @@
 3. 连接耳机，先播放媒体，再用同一种通话方式做启用前后的对比。保持媒体和通话音量档位一致。需要验证微信、QQ 或运营商电话时，分别测试。
 4. 在 LSPosed 模块日志搜索 `BluetoothCallMedia`。`hook installed` 表示已挂钩，`Preserved media volume` 表示对应逻辑触发。每种触发日志每次开机最多记录一次。
 5. 需要恢复原行为时，在 LSPosed 禁用此模块并重启。
-
-当前版本已通过 APK 签名、对齐和模拟路由检查，尚无真机通话验证结果。
 
 ## 音量和音质
 
