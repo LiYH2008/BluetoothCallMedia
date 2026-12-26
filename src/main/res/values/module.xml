@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="module_name">蓝牙通话媒体保音量</string>
+    <string name="module_description">通话与媒体路由指向同一副蓝牙耳机时，减少系统对媒体和游戏的静音与压低音量。</string>
+    <string-array name="module_scope">
+        <item>android</item>
+    </string-array>
+</resources>
