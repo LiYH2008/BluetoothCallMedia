@@ -1,5 +1,7 @@
 # 蓝牙通话媒体保音量
 
+<img src="docs/logo.svg" width="108" alt="蓝牙通话媒体保音量 Logo">
+
 这是一个 LSPosed 测试模块，最低 Android 12。它在系统框架中读取 Android 音频策略的输出设备。当通话和媒体策略都指向同一副蓝牙耳机时，它跳过该媒体用途的通话静音，也会跳过由语音通话触发、针对媒体或游戏音频焦点的系统自动压低音量。
 
 **测试适配范围为 Android 12 及以上（API 31+）。Android 12 以下暂未测试，当前 APK 的最低安装版本为 Android 12。**
@@ -13,11 +15,19 @@
 
 ## 安装与验证
 
-1. 从 [GitHub Releases](https://github.com/LiYH2008/BluetoothCallMedia/releases) 下载并安装 `BluetoothCallMedia-0.1.0.apk`。本地构建的 APK 位于 `dist/`。
+1. 从 [GitHub Releases](https://github.com/LiYH2008/BluetoothCallMedia/releases) 下载并安装对应版本的 APK。本地构建的 APK 位于 `dist/`。
 2. 在 LSPosed 管理器启用「蓝牙通话媒体保音量」，只勾选「系统框架」（System Framework），然后重启。
 3. 连接耳机，先播放媒体，再用同一种通话方式做启用前后的对比。保持媒体和通话音量档位一致。需要验证微信、QQ 或运营商电话时，分别测试。
 4. 在 LSPosed 模块日志搜索 `BluetoothCallMedia`。`hook installed` 表示已挂钩，`Preserved media volume` 表示对应逻辑触发。每种触发日志每次开机最多记录一次。
 5. 需要恢复原行为时，在 LSPosed 禁用此模块并重启。
+
+## 通话诊断（0.2.0）
+
+在启动器打开「蓝牙通话媒体保音量」。连接耳机、播放媒体并发起通话，再点「刷新诊断」。页面显示系统框架是否回应、两个挂钩的安装状态，以及本次开机各自最近一次路由判定。判定基于音频策略，无法确认耳机实际收到的编码、声道和响度。打开页面前发生的判定也可以查看。
+
+点「复制诊断报告」可复制模块版本、Android 版本、路由类型和处理原因。报告不包含耳机名称、蓝牙地址、来电号码、通话应用或录音。记录保存在系统进程内存中，重启后清除。
+
+上表是已有版本的真机测试结果。0.2.0 的诊断页面和报告复制已通过真机验证。
 
 ## 音量和音质
 

@@ -28,6 +28,10 @@ $zipalign = Join-Path $BuildTools 'zipalign.exe'
 $d8 = Join-Path $BuildTools 'lib\d8.jar'
 $apksigner = Join-Path $BuildTools 'lib\apksigner.jar'
 $src = Join-Path $PSScriptRoot 'src\main'
+$manifest = Join-Path $src 'AndroidManifest.xml'
+$version = ([xml](Get-Content -Raw -LiteralPath $manifest)).DocumentElement.GetAttribute(
+    'versionName', 'http://schemas.android.com/apk/res/android')
+$apkName = "BluetoothCallMedia-$version.apk"
 $work = Join-Path ([IO.Path]::GetTempPath()) ("bt-call-media-" + [guid]::NewGuid())
 $dist = Join-Path $PSScriptRoot 'dist'
 $keyDir = Join-Path $env:LOCALAPPDATA 'BluetoothCallMedia'
@@ -39,7 +43,7 @@ try {
     New-Item -ItemType Directory -Force $classes, $dex, $dist, $keyDir | Out-Null
     $sourceFiles = @(Get-ChildItem -LiteralPath (Join-Path $src 'java') -Filter '*.java' -Recurse |
         Select-Object -ExpandProperty FullName)
-    Invoke-BuildTool $javac (@('--release', '8', '-Xlint:-options', '-classpath', "$AndroidJar;$XposedApiJar",
+    Invoke-BuildTool $javac (@('--release', '8', '-encoding', 'UTF-8', '-Xlint:-options', '-classpath', "$AndroidJar;$XposedApiJar",
         '-d', $classes) + $sourceFiles)
     $classFiles = @(Get-ChildItem -LiteralPath $classes -Filter '*.class' -Recurse |
         Select-Object -ExpandProperty FullName)
@@ -51,7 +55,7 @@ try {
     $aligned = Join-Path $work 'aligned.apk'
     Invoke-BuildTool $aapt2 @('compile', '--dir', (Join-Path $src 'res'), '-o', $resources)
     Invoke-BuildTool $aapt2 @('link', '-I', $AndroidJar, '--manifest',
-        (Join-Path $src 'AndroidManifest.xml'), '-A', (Join-Path $src 'assets'),
+        $manifest, '-A', (Join-Path $src 'assets'),
         '-o', $unsigned, $resources)
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $archive = [IO.Compression.ZipFile]::Open($unsigned, [IO.Compression.ZipArchiveMode]::Update)
@@ -68,13 +72,13 @@ try {
             '-storepass', 'android', '-alias', 'androiddebugkey', '-keyalg', 'RSA',
             '-keysize', '2048', '-validity', '10000', '-dname', 'CN=BluetoothCallMedia Debug')
     }
-    $signed = Join-Path $work 'BluetoothCallMedia-0.1.0.apk'
+    $signed = Join-Path $work $apkName
     Invoke-BuildTool $java @('-jar', $apksigner, 'sign', '--ks', $key,
         '--ks-key-alias', 'androiddebugkey', '--ks-pass', 'pass:android',
         '--v4-signing-enabled', 'false', '--out', $signed, $aligned)
     Invoke-BuildTool $java @('-jar', $apksigner, 'verify', '--verbose', $signed)
     Invoke-BuildTool $zipalign @('-c', '4', $signed)
-    $apk = Join-Path $dist 'BluetoothCallMedia-0.1.0.apk'
+    $apk = Join-Path $dist $apkName
     Copy-Item -LiteralPath $signed -Destination $apk -Force
     Get-Item -LiteralPath $apk
 } finally {
